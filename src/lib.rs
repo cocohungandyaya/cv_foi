@@ -46,32 +46,31 @@ pub fn new(_c_i:&[u8],_o_i:&[u8])->Result<String,image::error::ImageError>{
 		_=>{},
 	}
 	//my pc is 1366,768 huh
-	let mut _civ:Vec<Vec<Vec<u8>>>=Vec::new();
-	let mut _oiv:Vec<Vec<Vec<u8>>>=Vec::new();
+	let mut _civ:Vec<Vec<[u8;3]>>=Vec::new();
+	let mut _oiv:Vec<Vec<[u8;3]>>=Vec::new();
 	for i in 0.._compare_image.height(){
-		let mut _temp:Vec<Vec<u8>>=Vec::new();
+		let mut _temp:Vec<[u8;3]>=Vec::new();
 		for j in 0.._compare_image.width(){
 			match _compare_image.get_pixel(j,i){
-				Rgb(i)=>{_temp.push(i.to_vec());},
+				Rgb(i)=>{_temp.push(*i);},
 				_=>{},
 			}
 		}
 		_civ.push(_temp);
 	}
 	for i in 0.._original_image.height(){
-		let mut _temp:Vec<Vec<u8>>=Vec::new();
+		let mut _temp:Vec<[u8;3]>=Vec::new();
 		for j in 0.._original_image.width(){
 			match _original_image.get_pixel(j,i){
-				Rgb(i)=>{_temp.push(i.to_vec());},
+				Rgb(i)=>{_temp.push(*i);},
 				_=>{},
 			}
 		}
 		_oiv.push(_temp);
 	}
-	//this use 1.45 seconds on test mode!? i think it might even be slower if i use python huh
+	//this use 0.76 seconds on test mode!? i think it might even be slower if i use python huh
 	//cooked
 	//uhh now try compare start from top corner pixel and if alike rate >80% then keep expanding and if not match then resize and redo the matching
-	
 	Ok(String::new())
 }
 #[cfg(test)]
