@@ -33,44 +33,69 @@ impl Foimr{
 }
 pub use std::io::Cursor;
 pub use image::{DynamicImage::{self,ImageRgb8},ImageReader,RgbImage,Rgb};
+#[derive(Debug)]
+struct comparator{
+	ci:RgbImage,
+	oi:RgbImage,
+}
+impl comparator{
+	//boxed area,resize
+	fn boxed_area(&self,xtc:usize,ytc:usize)->Option<comparator>{
+		if (xtc+self.ci.width()as usize)<=self.oi.width() as usize && (ytc+self.ci.height()as usize)<=self.oi.height() as usize{
+			return Some(comparator{
+				ci:self.ci.clone(),
+				oi:RgbImage::from_vec(
+					self.ci.width(),
+					self.ci.height(),
+					{
+						let mut temp:Vec<u8>=Vec::new();
+						for i in ytc..ytc+self.ci.height()as usize{
+							for j in xtc..xtc+self.ci.width()as usize{
+								match self.oi.get_pixel(j as u32,i as u32){
+									Rgb(i)=>{temp.push(i[0]);temp.push(i[1]);temp.push(i[2]);}
+								}
+							}
+						}
+						temp
+					}
+				).unwrap()
+			})
+		}
+		return None
+	}
+	//return each top corner pixel location if the middle pixel matches>80%
+	//1-(sqrt((R1-R2)^2+(G1-G2)^2+(B1-B2)^2)/sqrt(3(255^2)))
+	//1.0-((((tcp[0]as i64-otcp[0]as i64)*(tcp[0]as i64-otcp[0]as i64)+(tcp[1]as i64-otcp[1]as i64)*(tcp[1]as i64-otcp[1]as i64)+(tcp[2]as i64-otcp[2]as i64)*(tcp[2]as i64-otcp[2]as i64))as f64).sqrt()/((3*(255*255))as f64).sqrt())
+	fn possible_matches(&self)->Vec<(usize,usize)>{
+		let mut tcp:[u8;3];
+		let mut otcp:[u8;3];
+		let mut matches:Vec<(usize,usize)>=Vec::new();
+		match self.ci.get_pixel(self.ci.width()/2,self.ci.height()/2){
+			Rgb(i)=>{tcp=*i;},
+		}
+		for i in (self.ci.height()/2)..(self.oi.height()-self.ci.height()/2){
+			for j in (self.ci.width()/2)..(self.oi.width()-self.ci.width()/2){
+				match self.oi.get_pixel(j as u32,i as u32){
+					Rgb(i)=>{otcp=*i;},
+				}//here calculate the similarity using the formula above
+				if 1.0-((((tcp[0]as i64-otcp[0]as i64)*(tcp[0]as i64-otcp[0]as i64)+(tcp[1]as i64-otcp[1]as i64)*(tcp[1]as i64-otcp[1]as i64)+(tcp[2]as i64-otcp[2]as i64)*(tcp[2]as i64-otcp[2]as i64))as f64).sqrt()/((3*(255*255))as f64).sqrt())>=0.8{
+					matches.push((((j-self.ci.width()/2) as usize),(i-self.ci.height()/2) as usize));
+				}
+			}
+		}
+		matches
+	}
+	fn resize(&self){
+		
+	}
+}
 ///Create a smart auto-resize comparasion
 pub fn new(_c_i:&[u8],_o_i:&[u8])->Result<String,image::error::ImageError>{
-	let mut _compare_image:RgbImage=RgbImage::new(0,0);
-	match ImageReader::new(Cursor::new(_c_i)).with_guessed_format()?.decode()?{
-		ImageRgb8(i)=>{_compare_image=i;},
-		_=>{},
-	}
-	let mut _original_image:RgbImage=RgbImage::new(0,0);
-	match ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?{
-		ImageRgb8(i)=>{_original_image=i;},
-		_=>{},
-	}
-	//my pc is 1366,768 huh
-	let mut _civ:Vec<Vec<[u8;3]>>=Vec::new();
-	let mut _oiv:Vec<Vec<[u8;3]>>=Vec::new();
-	for i in 0.._compare_image.height(){
-		let mut _temp:Vec<[u8;3]>=Vec::new();
-		for j in 0.._compare_image.width(){
-			match _compare_image.get_pixel(j,i){
-				Rgb(i)=>{_temp.push(*i);},
-				_=>{},
-			}
-		}
-		_civ.push(_temp);
-	}
-	for i in 0.._original_image.height(){
-		let mut _temp:Vec<[u8;3]>=Vec::new();
-		for j in 0.._original_image.width(){
-			match _original_image.get_pixel(j,i){
-				Rgb(i)=>{_temp.push(*i);},
-				_=>{},
-			}
-		}
-		_oiv.push(_temp);
-	}
-	//this use 0.76 seconds on test mode!? i think it might even be slower if i use python huh
-	//cooked
-	//uhh now try compare start from top corner pixel and if alike rate >80% then keep expanding and if not match then resize and redo the matching
+	let everything=comparator{
+		ci:ImageReader::new(Cursor::new(_c_i)).with_guessed_format()?.decode()?.to_rgb8(),
+		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
+	};
+	print!("{:?}",everything.possible_matches());
 	Ok(String::new())
 }
 #[cfg(test)]
@@ -80,6 +105,6 @@ mod test{
 	pub fn tester(){
 		let x:&[u8]=include_bytes!("test1.png");
 		let y:&[u8]=include_bytes!("test2.png");
-		new(x,y);
+		new(y,x);
 	}
 }
