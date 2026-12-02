@@ -32,7 +32,7 @@ impl Foimr{
 	}
 }
 pub use std::io::Cursor;
-pub use image::{DynamicImage::{self,ImageRgb8},ImageReader,RgbImage,Rgb};
+pub use image::{DynamicImage::{self,ImageRgb8},ImageReader,RgbImage,Rgb,imageops::FilterType};
 #[derive(Debug)]
 struct comparator{
 	ci:RgbImage,
@@ -85,17 +85,44 @@ impl comparator{
 		}
 		matches
 	}
-	fn resize(&self){
-		
-	}
 }
-///Create a smart auto-resize comparasion
+///Create a smart auto-resize comparator
 pub fn new(_c_i:&[u8],_o_i:&[u8])->Result<String,image::error::ImageError>{
-	let everything=comparator{
-		ci:ImageReader::new(Cursor::new(_c_i)).with_guessed_format()?.decode()?.to_rgb8(),
+	//all common size: 2.0,,1.75,1.5,1.25,1,0.75,0.5,0.25
+	//i can actually resize it before everything huh
+	let current_image=ImageReader::new(Cursor::new(_c_i)).with_guessed_format()?.decode()?;
+	let size_2=comparator{
+		ci:current_image.resize(current_image.to_rgb8().width()*2,current_image.to_rgb8().height()*2,FilterType::Lanczos3).to_rgb8(),
 		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
 	};
-	print!("{:?}",everything.possible_matches());
+	let size_175=comparator{
+		ci:current_image.resize((((current_image.to_rgb8().width())as f64)*1.75)as u32,(((current_image.to_rgb8().height())as f64)*1.75)as u32,FilterType::Lanczos3).to_rgb8(),
+		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
+	};
+	let size_15=comparator{
+		ci:current_image.resize((((current_image.to_rgb8().width())as f64)*1.5)as u32,(((current_image.to_rgb8().height())as f64)*1.5)as u32,FilterType::Lanczos3).to_rgb8(),
+		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
+	};
+	let size_125=comparator{
+		ci:current_image.resize((((current_image.to_rgb8().width())as f64)*1.25)as u32,(((current_image.to_rgb8().height())as f64)*1.25)as u32,FilterType::Lanczos3).to_rgb8(),
+		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
+	};
+	let size_1=comparator{
+		ci:current_image.to_rgb8(),
+		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
+	};
+	let size_75=comparator{
+		ci:current_image.resize((((current_image.to_rgb8().width())as f64)*0.75)as u32,(((current_image.to_rgb8().height())as f64)*0.75)as u32,FilterType::Lanczos3).to_rgb8(),
+		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
+	};
+	let size_5=comparator{
+		ci:current_image.resize((((current_image.to_rgb8().width())as f64)*0.5)as u32,(((current_image.to_rgb8().height())as f64)*0.5)as u32,FilterType::Lanczos3).to_rgb8(),
+		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
+	};
+	let size_25=comparator{
+		ci:current_image.resize((((current_image.to_rgb8().width())as f64)*0.25)as u32,(((current_image.to_rgb8().height())as f64)*0.25)as u32,FilterType::Lanczos3).to_rgb8(),
+		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
+	};
 	Ok(String::new())
 }
 #[cfg(test)]
