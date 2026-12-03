@@ -1,2 +1,2 @@
 # cv_foi
-**A LightWeight crate/cli tool,zero-OpenCV image locator with auto-resize matching**
+**A LightWeight crate/cli tool,zero-OpenCV subimage locator with auto-resize matching**
