@@ -181,8 +181,6 @@ pub fn new(_c_i:&[u8],_o_i:&[u8])->Result<Option<Vec<Foimr>>,Box<dyn Error>>{
 			tresult.sort_by(|a,b|b.percentage.total_cmp(&a.percentage));
 			if tresult[0].percentage>=0.9{
 				return Ok(Some(tresult))
-			}else if s as i32==2{
-				return Ok(None)
 			}
 		}
 		return Ok(None)
