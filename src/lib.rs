@@ -26,7 +26,7 @@ pub struct Foimr{
 impl Foimr{
 	///Get the center (x,y) location
 	pub fn center(&self)->(u32,u32){
-		(self.x+(self.width/2),self.y+(self.width/2))
+		(self.x+(self.width/2),self.y+(self.height/2))
 	}
 	///Get the width and height of the subimage
 	pub fn dimensions(&self)->(u32,u32){
