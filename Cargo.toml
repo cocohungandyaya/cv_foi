@@ -1,6 +1,6 @@
 [package]
 name = "cv_foi"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 license = "MIT"
 description = "A lightweight multi-scale subimage matching crate without OpenCV. One function, zero config, zero fluff---trades raw speed for dead-simple use."
