@@ -125,14 +125,14 @@ use std::error::Error;
 pub fn new(_c_i:&[u8],_o_i:&[u8])->Result<Option<Vec<Foimr>>,Box<dyn Error>>{
 	//all common size: 2.0,,1.75,1.5,1.25,1,0.75,0.5,0.25
 	//i can actually resize it before everything huh
-	if _c_i.len()>_o_i.len(){
-		return Err("Error!...subimage size should be smaller or equal to image size".into());
-	}
 	let current_image=ImageReader::new(Cursor::new(_c_i)).with_guessed_format()?.decode()?;
 	let mut size=Comparator{
 		ci:current_image.to_rgb8(),
 		oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
 	};
+	if size.ci.width()>size.oi.width() || size.ci.height()>size.oi.height(){
+		return Err("Error!...subimage size should be smaller or equal to image size".into());
+	}
 	let mut tresult:Vec<Foimr>=Vec::new();
 	for (i,j) in size.possible_matches(){
 		tresult.push(
@@ -151,17 +151,17 @@ pub fn new(_c_i:&[u8],_o_i:&[u8])->Result<Option<Vec<Foimr>>,Box<dyn Error>>{
 		);
 	}
 	tresult.sort_by(|a,b|b.percentage.total_cmp(&a.percentage));
-	if tresult[0].percentage<0.9{
+	if !tresult.is_empty()&&tresult[0].percentage<0.9{
 		let size_v:Vec<f64>=vec![1.25,0.75,1.5,0.5,1.75,0.25,2.0];
 		for s in size_v{
-			if (s*_c_i.len()as f64)as usize>_o_i.len(){
-				continue
-			}
 			tresult=Vec::new();
 			size=Comparator{
 				ci:current_image.resize((((current_image.to_rgb8().width())as f64)*s)as u32,(((current_image.to_rgb8().height())as f64)*s)as u32,FilterType::Lanczos3).to_rgb8(),
 				oi:ImageReader::new(Cursor::new(_o_i)).with_guessed_format()?.decode()?.to_rgb8(),
 			};
+			if size.ci.width()>size.oi.width() || size.ci.height()>size.oi.height(){
+				continue
+			}
 			for (i,j) in size.possible_matches(){
 				tresult.push(
 					Foimr{
@@ -179,7 +179,7 @@ pub fn new(_c_i:&[u8],_o_i:&[u8])->Result<Option<Vec<Foimr>>,Box<dyn Error>>{
 				);
 			}
 			tresult.sort_by(|a,b|b.percentage.total_cmp(&a.percentage));
-			if tresult[0].percentage>=0.9{
+			if !tresult.is_empty()&&tresult[0].percentage>=0.9{
 				return Ok(Some(tresult))
 			}
 		}
