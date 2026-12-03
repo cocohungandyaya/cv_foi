@@ -14,9 +14,9 @@
 ///The matching result
 #[derive(Debug,Clone,Copy)]
 pub struct Foimr{
-	///this show the top corner x axis
+	///this show the top left corner x axis
 	pub x:u32,
-	///this show the top corner y axis
+	///this show the top left corner y axis
 	pub y:u32,
 	pub width:u32,
 	pub height:u32,
